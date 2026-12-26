@@ -71,3 +71,24 @@ describe("headings and examples the model wrapped in other markup", () => {
     expect(container.querySelector("strong")?.textContent).toBe("mange");
   });
 });
+
+describe("inline LaTeX symbols", () => {
+  it("turns simple $…$ and \\(…\\) spans into Unicode", () => {
+    expect(cleanMarkdown("Finir $\\rightarrow$ Nous finissons")).toBe("Finir → Nous finissons");
+    expect(cleanMarkdown("Partir \\(\\Rightarrow\\) partons, 2 $\\times 3$, a $\\neq$ b")).toBe(
+      "Partir ⇒ partons, 2 × 3, a ≠ b",
+    );
+    expect(cleanMarkdown("$\\text{être} \\to \\text{été}$")).toBe("être → été");
+  });
+
+  it("leaves prices, unknown commands and real math alone", () => {
+    for (const text of ["It costs $5 or $10.", "$\\frac{1}{2}$", "$\\alpha$", "$x^2 \\to y$", "\\$5 and \\$10"]) {
+      expect(cleanMarkdown(text)).toBe(text);
+    }
+  });
+
+  it("renders the arrow in a tutor-style list", () => {
+    const { container } = render(<Markdown>{"- Sortir (to go out) $\\rightarrow$ Nous sortons"}</Markdown>);
+    expect(container.querySelector("li")?.textContent).toBe("Sortir (to go out) → Nous sortons");
+  });
+});

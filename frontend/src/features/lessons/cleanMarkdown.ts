@@ -1,3 +1,5 @@
+import { inlineLatexToUnicode } from "@/lib/inlineLatex";
+
 // Generated lessons sometimes write line breaks as « <br> », « ⟩⟩⟩ » or « ⏎ » (and leave HTML
 // comments); with raw HTML disabled these would show as text and flatten tables.
 const LINE_BREAK = /<br\s*\/?>|<br-\s?|⟩{2,}|⏎/gi;
@@ -46,5 +48,6 @@ export function cleanMarkdown(text: string): string {
   out = out.replace(/^[ \t]*```[\w-]*[ \t]*$/gm, "");
   out = out.replace(/(?<=\|)[ \t]*\n(?:[ \t]*\n)+(?=[ \t]*\|)/g, "\n"); // gaps end a table
   out = out.replace(/&nbsp;/g, " ");
+  out = inlineLatexToUnicode(out);
   return out.split("\n").map(splitTable).join("\n");
 }
